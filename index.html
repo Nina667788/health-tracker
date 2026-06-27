@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>健康小记 — 家庭健康日记</title>
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:18px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#FAF3EC;color:#2D2D2D;line-height:1.5;min-height:100vh;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+/* ===== TOP BAR ===== */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:#E8744A;color:#fff;padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+.topbar h1{font-size:1.3rem;font-weight:700;letter-spacing:1px}
+.topbar .nav-btn{
+  background:rgba(255,255,255,.2);border:none;color:#fff;
+  font-size:1rem;padding:8px 16px;border-radius:24px;
+  cursor:pointer;font-weight:600;
+}
+.topbar .nav-btn:active{background:rgba(255,255,255,.35)}
+/* ===== TABS ===== */
+.tabs{
+  display:flex;background:#fff;border-bottom:2px solid #e8e0d8;
+  overflow-x:auto;gap:0;
+}
+.tabs button{
+  flex:1;min-width:60px;padding:14px 6px;border:none;background:transparent;
+  font-size:1rem;color:#888;font-weight:600;cursor:pointer;white-space:nowrap;
+  position:relative;transition:color .2s;
+}
+.tabs button.active{color:#E8744A}
+.tabs button.active::after{
+  content:'';position:absolute;bottom:-2px;left:10%;right:10%;
+  height:3px;background:#E8744A;border-radius:3px 3px 0 0;
+}
+/* ===== PAGES ===== */
+.page{display:none;padding:16px;max-width:500px;margin:0 auto}
+.page.active{display:block}
+
+/* ===== DATE HEADER ===== */
+.date-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;background:#fff;padding:12px 16px;border-radius:14px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.date-header .date-text{font-size:1.2rem;font-weight:700}
+.date-nav{display:flex;gap:6px}
+.date-nav button{
+  background:#e8e0d8;border:none;width:40px;height:40px;
+  border-radius:50%;font-size:1.3rem;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;color:#666;
+}
+.date-nav button:active{background:#d5ccc4}
+/* ===== SECTIONS ===== */
+.section{
+  background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.section-title{
+  font-size:1.15rem;font-weight:700;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.section-title .icon{font-size:1.4rem}
+
+/* ===== BODY MAP ===== */
+.body-map-container{position:relative;width:100%;max-width:320px;margin:0 auto}
+.body-silhouette{width:100%;display:block}
+.body-zone{
+  position:absolute;cursor:pointer;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;color:#666;
+  background:rgba(232,116,74,.12);border:2px solid transparent;
+  transition:all .2s;
+}
+.body-zone:active,.body-zone.selected{
+  background:rgba(232,116,74,.3);border-color:#E8744A;color:#E8744A;
+}
+.body-zone.selected{box-shadow:0 0 0 3px rgba(232,116,74,.2)}
+/* zone positions - fit over body silhouette */
+.body-zone[data-part="头"]{top:1%;left:33%;width:34%;height:13%}
+.body-zone[data-part="胸"]{top:15%;left:30%;width:40%;height:12%}
+.body-zone[data-part="胃"]{top:27%;left:33%;width:34%;height:10%}
+.body-zone[data-part="腹"]{top:37%;left:34%;width:32%;height:9%}
+.body-zone[data-part="左上臂"]{top:16%;left:2%;width:21%;height:15%}
+.body-zone[data-part="左前臂"]{top:31%;left:0%;width:20%;height:15%}
+.body-zone[data-part="左手"]{top:46%;left:4%;width:18%;height:7%}
+.body-zone[data-part="右上臂"]{top:16%;right:2%;width:21%;height:15%}
+.body-zone[data-part="右前臂"]{top:31%;right:0%;width:20%;height:15%}
+.body-zone[data-part="右手"]{top:46%;right:4%;width:18%;height:7%}
+.body-zone[data-part="左大腿"]{top:46%;left:13%;width:22%;height:19%}
+.body-zone[data-part="左小腿"]{top:65%;left:12%;width:22%;height:18%}
+.body-zone[data-part="左脚"]{top:83%;left:10%;width:24%;height:9%}
+.body-zone[data-part="右大腿"]{top:46%;right:13%;width:22%;height:19%}
+.body-zone[data-part="右小腿"]{top:65%;right:12%;width:22%;height:18%}
+.body-zone[data-part="右脚"]{top:83%;right:10%;width:24%;height:9%}
+
+.selected-body-parts{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;
+}
+.selected-body-parts .part-chip{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(232,116,74,.12);color:#E8744A;
+  padding:6px 14px 6px 12px;border-radius:20px;font-size:.9rem;font-weight:600;
+}
+.selected-body-parts .part-chip .remove{
+  cursor:pointer;font-size:1.1rem;opacity:.6;
+}
+
+/* severity row */
+.severity-row{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.severity-row label{font-weight:600;font-size:.95rem;white-space:nowrap}
+.severity-btns{display:flex;gap:4px;flex-wrap:wrap}
+.severity-btns button{
+  width:44px;height:44px;border-radius:50%;border:2px solid #e0d8d0;
+  background:#fff;font-size:1rem;font-weight:700;color:#888;cursor:pointer;
+  transition:all .15s;
+}
+.severity-btns button:active,.severity-btns button.sel{
+  background:#E8744A;border-color:#E8744A;color:#fff;
+}
+.severity-label{font-size:.8rem;color:#999;margin-left:4px}
+
+.symptom-note{
+  width:100%;margin-top:10px;padding:10px 14px;border:2px solid #e8e0d8;
+  border-radius:12px;font-size:1rem;font-family:inherit;resize:none;
+  min-height:44px;
+}
+.symptom-note:focus{outline:none;border-color:#E8744A}
+
+/* ===== VOICE INPUT ===== */
+.voice-row{display:flex;gap:10px;align-items:center;margin-top:8px}
+.voice-btn{
+  background:#4A90D9;border:none;color:#fff;
+  width:56px;height:56px;border-radius:50%;
+  font-size:1.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.voice-btn:active{background:#3A7BC8}
+.voice-btn.recording{background:#D9534F;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.voice-text{
+  flex:1;padding:12px 16px;border:2px solid #e8e0d8;border-radius:12px;
+  font-size:1rem;min-height:44px;font-family:inherit;
+}
+.voice-text:focus{outline:none;border-color:#4A90D9}
+
+/* food quick picks */
+.food-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.food-pick{
+  padding:8px 18px;border:2px solid #e8e0d8;border-radius:24px;
+  background:#fff;font-size:.95rem;cursor:pointer;transition:all .15s;
+}
+.food-pick:active,.food-pick.selected{
+  background:#5CB85C;border-color:#5CB85C;color:#fff;
+}
+
+/* ===== SLEEP ===== */
+.sleep-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.time-input{display:flex;flex-direction:column;gap:4px}
+.time-input label{font-size:.85rem;color:#888;font-weight:600}
+.time-input input{
+  padding:10px 12px;border:2px solid #e8e0d8;border-radius:12px;
+  font-size:1.1rem;font-family:inherit;
+}
+.time-input input:focus{outline:none;border-color:#E8744A}
+.stars{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.stars button{background:none;border:none;font-size:2rem;cursor:pointer;transition:transform .15s}
+.stars button:active{transform:scale(1.2)}
+
+/* ===== MED QUICK ===== */
+.med-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.med-pick{
+  padding:8px 16px;border:2px solid #e8e0d8;border-radius:24px;
+  background:#fff;font-size:.9rem;cursor:pointer;
+}
+.med-pick:active,.med-pick.selected{background:#4A90D9;border-color:#4A90D9;color:#fff}
+
+/* ===== MOOD ===== */
+.mood-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mood-btn{
+  font-size:2.5rem;background:none;border:3px solid transparent;
+  border-radius:16px;padding:8px;cursor:pointer;transition:all .15s;
+}
+.mood-btn:active,.mood-btn.selected{border-color:#F0AD4E;background:rgba(240,173,78,.1)}
+
+/* ===== ACTIVITY / BOWEL ===== */
+.icon-grid{display:flex;flex-wrap:wrap;gap:10px}
+.icon-grid button{
+  padding:10px 20px;border:2px solid #e8e0d8;border-radius:16px;
+  background:#fff;font-size:1rem;cursor:pointer;min-width:80px;
+  text-align:center;transition:all .15s;
+}
+.icon-grid button:active,.icon-grid button.selected{
+  background:#5CB85C;border-color:#5CB85C;color:#fff;
+}
+.icon-grid button .emoji{font-size:1.5rem;display:block;margin-bottom:4px}
+
+/* ===== SAVE ===== */
+.save-bar{
+  position:sticky;bottom:0;z-index:100;
+  background:#fff;padding:14px 20px;box-shadow:0 -2px 8px rgba(0,0,0,.08);
+  display:flex;gap:10px;
+}
+.save-btn{
+  flex:1;padding:16px;border:none;border-radius:14px;
+  font-size:1.15rem;font-weight:700;cursor:pointer;
+  background:#E8744A;color:#fff;text-align:center;
+}
+.save-btn:active{background:#C95D3A}
+.save-btn.secondary{
+  background:#fff;color:#E8744A;border:2px solid #E8744A;
+}
+.save-btn.secondary:active{background:#fef0ea}
+.save-btn.done{background:#5CB85C}
+.save-btn.done:active{background:#4AA44A}
+
+/* ===== TODAY STATUS ===== */
+.today-card{
+  background:#fff;border-radius:16px;padding:20px;margin-bottom:12px;
+  text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.today-card .big{font-size:3rem;margin-bottom:8px}
+.today-card .status{font-size:1.1rem;color:#888;margin-bottom:14px}
+.today-card .action-btn{
+  display:inline-block;padding:16px 48px;border-radius:16px;
+  background:#E8744A;color:#fff;border:none;
+  font-size:1.2rem;font-weight:700;cursor:pointer;
+}
+.today-card .action-btn:active{background:#C95D3A}
+.today-summary{
+  text-align:left;margin-top:12px;font-size:.9rem;color:#666;line-height:1.6;
+}
+
+/* ===== REPORT ===== */
+.report-section{margin-bottom:24px}
+.report-section h3{
+  font-size:1rem;color:#E8744A;border-bottom:2px solid #E8744A;
+  padding-bottom:6px;margin-bottom:10px;
+}
+.report-day{
+  margin-bottom:16px;padding:12px;background:#f9f5f0;border-radius:12px;
+}
+.report-day .date{font-weight:700;font-size:1.1rem;margin-bottom:6px}
+.report-day .detail{font-size:.9rem;color:#555;margin:2px 0;line-height:1.5}
+.report-day .detail span{color:#999}
+.report-bar{
+  position:sticky;bottom:0;z-index:100;
+  background:#fff;padding:14px 20px;box-shadow:0 -2px 8px rgba(0,0,0,.08);
+}
+.report-bar button{
+  width:100%;padding:16px;border:none;border-radius:14px;
+  background:#4A90D9;color:#fff;font-size:1.15rem;font-weight:700;cursor:pointer;
+}
+.report-bar button:active{background:#3A7BC8}
+/* ===== HISTORY ===== */
+.history-item{
+  padding:16px;background:#fff;border-radius:12px;margin-bottom:10px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.history-item:active{background:#faf5f0}
+.history-item .h-date{font-weight:700;font-size:1.05rem}
+.history-item .h-preview{font-size:.85rem;color:#999;margin-top:4px}
+.history-item .h-badge{
+  font-size:.8rem;background:#5CB85C;color:#fff;
+  padding:4px 10px;border-radius:12px;font-weight:600;
+}
+/* ===== CLEAR TEMPLATE ===== */
+.clear-btn{
+  display:block;margin:20px auto;padding:8px 20px;border:2px solid #d5ccc4;
+  border-radius:12px;background:#fff;color:#999;font-size:.85rem;cursor:pointer;
+}
+.clear-btn:active{background:#f5f0eb}
+/* ===== RESPONSIVE ===== */
+@media(max-width:400px){
+  html{font-size:16px}
+  .body-zone{font-size:.7rem}
+  .severity-btns button{width:38px;height:38px;font-size:.9rem}
+}
+@media(min-width:500px){
+  .page{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+  <h1>🏥 健康小记</h1>
+  <div>
+    <button class="nav-btn" onclick="showPage('home')">首页</button>
+    <button class="nav-btn" onclick="showPage('report')">📋 报告</button>
+  </div>
+</div>
+
+<!-- ===== TABS ===== -->
+<div class="tabs">
+  <button class="active" data-tab="record" onclick="switchTab('record')">📝 记录</button>
+  <button data-tab="history" onclick="switchTab('history')">📅 历史</button>
+</div>
+
+<!-- ================================================================ -->
+<!-- PAGE: HOME -->
+<div id="page-home" class="page">
+  <div class="date-header">
+    <div class="date-text" id="homeDate"></div>
+    <div></div>
+  </div>
+  <div class="today-card" id="homeStatus">
+    <div class="big">📝</div>
+    <div class="status">今天还没有记录</div>
+    <button class="action-btn" onclick="goRecordToday()">✏️ 开始记录今天</button>
+    <div class="today-summary" id="homeSummary"></div>
+  </div>
+  <div class="today-card" style="text-align:left">
+    <div class="section-title"><span class="icon">💡</span> 使用提示</div>
+    <p style="font-size:.9rem;color:#666;line-height:1.7">
+      每天花 1 分钟记录以下信息，就诊时一键生成医生报告。<br>
+      <strong>记录越完整，报告越有用。</strong>
+    </p>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- PAGE: RECORD (Main) -->
+<div id="page-record" class="page active">
+
+  <!-- date selector in record -->
+  <div class="date-header">
+    <div class="date-nav">
+      <button onclick="shiftDate(-1)">◀</button>
+    </div>
+    <div class="date-text" id="recordDate"></div>
+    <div class="date-nav">
+      <button onclick="shiftDate(1)">▶</button>
+    </div>
+  </div>
+
+  <!-- SECTION: 症状 -->
+  <div class="section" id="sec-symptom">
+    <div class="section-title"><span class="icon">🫀</span> 哪里不舒服？</div>
+    <!-- body map -->
+    <div class="body-map-container">
+      <svg class="body-silhouette" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg">
+        <!-- head -->
+        <ellipse cx="100" cy="38" rx="30" ry="28" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="2"/>
+        <!-- neck -->
+        <rect x="90" y="64" width="20" height="12" rx="4" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- torso -->
+        <path d="M62 76 Q55 130 62 190 L72 230 L128 230 L138 190 Q145 130 138 76 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="2"/>
+        <!-- left-upper-arm -->
+        <path d="M62 80 Q32 110 28 156 L33 160 Q40 150 42 140 Q46 110 62 95 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- left-forearm -->
+        <path d="M28 158 L20 200 Q18 225 24 248 L30 245 Q26 228 28 210 Q30 190 34 162 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- left hand -->
+        <ellipse cx="27" cy="257" rx="12" ry="10" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- right-upper-arm -->
+        <path d="M138 80 Q168 110 172 156 L167 160 Q160 150 158 140 Q154 110 138 95 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- right-forearm -->
+        <path d="M172 158 L180 200 Q182 225 176 248 L170 245 Q174 228 172 210 Q170 190 166 162 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- right hand -->
+        <ellipse cx="173" cy="257" rx="12" ry="10" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- left thigh -->
+        <path d="M72 230 L62 320 Q60 348 63 370 L88 370 L82 320 L92 230 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- left shin -->
+        <path d="M63 370 L60 422 Q58 445 62 460 L88 460 L82 445 L88 370 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- left foot -->
+        <path d="M56 458 L50 478 Q48 488 55 490 L95 490 Q102 488 100 478 L88 458 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- right thigh -->
+        <path d="M128 230 L138 320 Q140 348 137 370 L112 370 L118 320 L108 230 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- right shin -->
+        <path d="M137 370 L140 422 Q142 445 138 460 L112 460 L118 445 L112 370 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+        <!-- right foot -->
+        <path d="M144 458 L150 478 Q152 488 145 490 L105 490 Q98 488 100 478 L112 458 Z" fill="#f0e8e0" stroke="#d5ccc4" stroke-width="1.5"/>
+      </svg>
+      <!-- clickable zones overlaid -->
+      <div class="body-zone" data-part="头" onclick="toggleBodyPart('头')">头</div>
+      <div class="body-zone" data-part="胸" onclick="toggleBodyPart('胸')">胸</div>
+      <div class="body-zone" data-part="胃" onclick="toggleBodyPart('胃')">胃</div>
+      <div class="body-zone" data-part="腹" onclick="toggleBodyPart('腹')">腹</div>
+      <div class="body-zone" data-part="左上臂" onclick="toggleBodyPart('左上臂')">上臂</div>
+      <div class="body-zone" data-part="左前臂" onclick="toggleBodyPart('左前臂')">前臂</div>
+      <div class="body-zone" data-part="左手" onclick="toggleBodyPart('左手')">手</div>
+      <div class="body-zone" data-part="右上臂" onclick="toggleBodyPart('右上臂')">上臂</div>
+      <div class="body-zone" data-part="右前臂" onclick="toggleBodyPart('右前臂')">前臂</div>
+      <div class="body-zone" data-part="右手" onclick="toggleBodyPart('右手')">手</div>
+      <div class="body-zone" data-part="左大腿" onclick="toggleBodyPart('左大腿')">大腿</div>
+      <div class="body-zone" data-part="左小腿" onclick="toggleBodyPart('左小腿')">小腿</div>
+      <div class="body-zone" data-part="左脚" onclick="toggleBodyPart('左脚')">脚</div>
+      <div class="body-zone" data-part="右大腿" onclick="toggleBodyPart('右大腿')">大腿</div>
+      <div class="body-zone" data-part="右小腿" onclick="toggleBodyPart('右小腿')">小腿</div>
+      <div class="body-zone" data-part="右脚" onclick="toggleBodyPart('右脚')">脚</div>
+    </div>
+    <!-- selected parts -->
+    <div class="selected-body-parts" id="selectedParts"></div>
+    <!-- severity -->
+    <div class="severity-row">
+      <label>😣 严重程度</label>
+      <div class="severity-btns" id="severityBtns"></div>
+      <span class="severity-label" id="severityLabel">请先选部位</span>
+    </div>
+    <!-- note -->
+    <div class="voice-row" style="margin-top:10px">
+      <button class="voice-btn" id="symptomVoiceBtn" onclick="voiceInput('symptom')">🎤</button>
+      <textarea class="voice-text" id="symptomNote" placeholder="语音输入或打字描述感觉（选填）…" rows="2" style="resize:none;font-family:inherit;min-height:48px"></textarea>
+    </div>
+  </div>
+
+  <!-- SECTION: 饮食 -->
+  <div class="section" id="sec-diet">
+    <div class="section-title"><span class="icon">🍽️</span> 今天吃了什么？</div>
+    <div class="voice-row">
+      <button class="voice-btn" id="dietVoiceBtn" onclick="voiceInput('diet')">🎤</button>
+      <input class="voice-text" id="dietText" placeholder="语音输入或打字…" type="text">
+    </div>
+    <div class="food-picks">
+      <button class="food-pick" onclick="pickFood(this,'粥/稀饭')">🥣 粥</button>
+      <button class="food-pick" onclick="pickFood(this,'米饭')">🍚 米饭</button>
+      <button class="food-pick" onclick="pickFood(this,'面条')">🍜 面条</button>
+      <button class="food-pick" onclick="pickFood(this,'面包/馒头')">🍞 面食</button>
+      <button class="food-pick" onclick="pickFood(this,'蔬菜')">🥬 蔬菜</button>
+      <button class="food-pick" onclick="pickFood(this,'水果')">🍎 水果</button>
+      <button class="food-pick" onclick="pickFood(this,'肉/蛋')">🥩 肉蛋</button>
+      <button class="food-pick" onclick="pickFood(this,'汤')">🍲 汤</button>
+    </div>
+    <div class="severity-row" style="margin-top:12px">
+      <label>😋 胃口</label>
+      <div class="severity-btns" id="appetiteBtns"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: 睡眠 -->
+  <div class="section" id="sec-sleep">
+    <div class="section-title"><span class="icon">😴</span> 昨晚睡得怎样？</div>
+    <div class="sleep-grid">
+      <div class="time-input">
+        <label>🛌 上床时间</label>
+        <input type="time" id="sleepBed">
+      </div>
+      <div class="time-input">
+        <label>⏰ 起床时间</label>
+        <input type="time" id="sleepWake">
+      </div>
+    </div>
+    <div style="margin-top:12px;text-align:center">
+      <label style="font-weight:600;font-size:.95rem">⭐ 睡眠质量</label>
+      <div class="stars" id="sleepStars"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: 药物 -->
+  <div class="section" id="sec-med">
+    <div class="section-title"><span class="icon">💊</span> 今天吃了什么药？</div>
+    <div class="voice-row">
+      <button class="voice-btn" id="medVoiceBtn" onclick="voiceInput('med')">🎤</button>
+      <input class="voice-text" id="medText" placeholder="语音输入或打字…" type="text">
+    </div>
+    <div class="med-quick">
+      <button class="med-pick" onclick="pickMed(this,'止痛药')">💊 止痛药</button>
+      <button class="med-pick" onclick="pickMed(this,'降压药')">💊 降压药</button>
+      <button class="med-pick" onclick="pickMed(this,'感冒药')">💊 感冒药</button>
+      <button class="med-pick" onclick="pickMed(this,'胃药')">💊 胃药</button>
+      <button class="med-pick" onclick="pickMed(this,'消炎药')">💊 消炎药</button>
+      <button class="med-pick" onclick="pickMed(this,'安眠药')">💊 安眠药</button>
+    </div>
+  </div>
+
+  <!-- SECTION: 活动 -->
+  <div class="section" id="sec-activity">
+    <div class="section-title"><span class="icon">🚶</span> 今天活动量</div>
+    <div class="icon-grid" id="activityGrid">
+      <button data-val="休息" onclick="pickActivity(this)"><span class="emoji">🛋️</span> 休息</button>
+      <button data-val="散步" onclick="pickActivity(this)"><span class="emoji">🚶</span> 散步</button>
+      <button data-val="一般" onclick="pickActivity(this)"><span class="emoji">🏃</span> 一般</button>
+      <button data-val="劳累" onclick="pickActivity(this)"><span class="emoji">😰</span> 劳累</button>
+    </div>
+    <div class="section-title" style="margin-top:16px"><span class="icon">🚽</span> 排便情况</div>
+    <div class="icon-grid" id="bowelGrid">
+      <button data-val="正常" onclick="pickBowel(this)"><span class="emoji">✅</span> 正常</button>
+      <button data-val="便秘" onclick="pickBowel(this)"><span class="emoji">💩</span> 便秘</button>
+      <button data-val="腹泻" onclick="pickBowel(this)"><span class="emoji">💧</span> 腹泻</button>
+      <button data-val="未排便" onclick="pickBowel(this)"><span class="emoji">❌</span> 未排便</button>
+    </div>
+    <div class="section-title" style="margin-top:16px"><span class="icon">😊</span> 今天心情</div>
+    <div class="mood-row" id="moodRow"></div>
+  </div>
+
+  <!-- save bar -->
+  <div class="save-bar">
+    <button class="save-btn" onclick="saveRecord()">💾 保存今天记录</button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- PAGE: HISTORY -->
+<div id="page-history" class="page">
+  <div class="section">
+    <div class="section-title"><span class="icon">📅</span> 历史记录</div>
+    <div id="historyList"></div>
+    <button class="clear-btn" onclick="clearAllData()">🗑️ 清除所有数据</button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- PAGE: REPORT -->
+<div id="page-report" class="page">
+  <div class="section">
+    <div class="section-title"><span class="icon">📋</span> 医生报告</div>
+    <div class="severity-row" style="flex-wrap:wrap">
+      <label>📆 选择范围</label>
+      <div class="severity-btns">
+        <button onclick="setReportRange(3)" id="rng3">3天</button>
+        <button onclick="setReportRange(7)" id="rng7" class="sel">7天</button>
+        <button onclick="setReportRange(14)" id="rng14">14天</button>
+        <button onclick="setReportRange(30)" id="rng30">30天</button>
+      </div>
+    </div>
+  </div>
+  <div id="reportContent"></div>
+  <div class="report-bar">
+    <button onclick="copyReport()">📋 复制报告（给医生看）</button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// STATE
+// ================================================================
+let state = {
+  currentDate: todayStr(),
+  reportDays: 7,
+  record: {
+    symptoms: [],       // [{part, severity, note}]
+    diet: { items: [], text: '', appetite: 0 },
+    sleep: { bed: '', wake: '', quality: 0 },
+    med: { text: '' },
+    activity: '',
+    bowel: '',
+    mood: 0
+  }
+};
+
+// ================================================================
+// HELPERS
+// ================================================================
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function formatDate(s){const d=new Date(s+'T00:00:00');const w=['日','一','二','三','四','五','六'];return `${d.getMonth()+1}月${d.getDate()}日 周${w[d.getDay()]}`}
+function formatDateShort(s){const d=new Date(s+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}`}
+
+function loadDay(dateStr){
+  state.currentDate = dateStr;
+  const saved = localStorage.getItem('healthtrack_'+dateStr);
+  if(saved){
+    try{
+      const data = JSON.parse(saved);
+      state.record = { symptoms: [], diet: { items: [], text: '', appetite: 0 }, sleep: { bed: '', wake: '', quality: 0 }, med: { text: '' }, activity: '', bowel: '', mood: 0, ...data };
+    }catch(e){ resetRecord() }
+  } else { resetRecord() }
+  renderRecord();
+  updateHome();
+}
+
+function resetRecord(){
+  state.record = { symptoms: [], diet: { items: [], text: '', appetite: 0 }, sleep: { bed: '', wake: '', quality: 0 }, med: { text: '' }, activity: '', bowel: '', mood: 0 };
+}
+
+function getRecord(dateStr){
+  const saved = localStorage.getItem('healthtrack_'+dateStr);
+  return saved ? JSON.parse(saved) : null;
+}
+
+function saveRecord(){
+  // sync DOM → state.record before saving
+  state.record.diet.text = document.getElementById('dietText').value;
+  state.record.med.text = document.getElementById('medText').value;
+  state.record.sleep.bed = document.getElementById('sleepBed').value;
+  state.record.sleep.wake = document.getElementById('sleepWake').value;
+  if(state.record.symptoms.length>0)
+    state.record.symptoms[state.record.symptoms.length-1].note = document.getElementById('symptomNote').value;
+  localStorage.setItem('healthtrack_'+state.currentDate, JSON.stringify(state.record));
+  // animate save button
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '✅ 已保存！';
+  btn.className = 'save-btn done';
+  setTimeout(()=>{ btn.textContent = '💾 保存今天记录'; btn.className = 'save-btn'; }, 1500);
+  updateHome();
+  renderHistory();
+}
+
+function clearAllData(){
+  if(!confirm('确定要清除所有数据吗？此操作不可恢复。')) return;
+  const keys = Object.keys(localStorage).filter(k=>k.startsWith('healthtrack_'));
+  keys.forEach(k=>localStorage.removeItem(k));
+  loadDay(state.currentDate);
+  renderHistory();
+}
+
+// ================================================================
+// PAGE NAVIGATION
+// ================================================================
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(name==='home') updateHome();
+  if(name==='report') renderReport();
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.tabs button[data-tab="${tab}"]`).classList.add('active');
+  showPage(tab==='record'?'record':'history');
+}
+
+function goRecordToday(){
+  loadDay(todayStr());
+  showPage('record');
+  document.querySelector('.tabs button[data-tab="record"]').click();
+}
+
+// ================================================================
+// DATE NAVIGATION
+// ================================================================
+function shiftDate(delta){
+  const d = new Date(state.currentDate+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  loadDay(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+}
+
+// ================================================================
+// BODY MAP
+// ================================================================
+function toggleBodyPart(part){
+  const idx = state.record.symptoms.findIndex(s=>s.part===part);
+  if(idx>=0){
+    state.record.symptoms.splice(idx,1);
+  } else {
+    state.record.symptoms.push({ part, severity: 0, note: '' });
+  }
+  renderBodyMap();
+}
+
+function renderBodyMap(){
+  const parts = state.record.symptoms;
+  document.querySelectorAll('.body-zone').forEach(z=>{
+    z.classList.toggle('selected', parts.some(p=>p.part===z.dataset.part));
+  });
+  // chips
+  const container = document.getElementById('selectedParts');
+  if(parts.length===0){
+    container.innerHTML = '<span style="color:#bbb;font-size:.9rem">👆 点击身体部位选择</span>';
+  } else {
+    container.innerHTML = parts.map(p=>`
+      <span class="part-chip">
+        🩹 ${p.part}
+        <span class="remove" onclick="removeBodyPart('${p.part}')">✕</span>
+      </span>
+    `).join('');
+  }
+  updateSeverityUI();
+}
+
+function removeBodyPart(part){
+  const idx = state.record.symptoms.findIndex(s=>s.part===part);
+  if(idx>=0){ state.record.symptoms.splice(idx,1); renderBodyMap(); }
+}
+
+// ================================================================
+// SEVERITY
+// ================================================================
+function renderSeverityBtns(containerId, labelId, onChange){
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  for(let i=1;i<=10;i++){
+    const btn = document.createElement('button');
+    btn.textContent = i;
+    btn.onclick = function(){ onChange(i); updateSeverityUI(); };
+    container.appendChild(btn);
+  }
+}
+
+function updateSeverityUI(){
+  const parts = state.record.symptoms;
+  const last = parts.length>0 ? parts[parts.length-1] : null;
+  const label = document.getElementById('severityLabel');
+  const btns = document.querySelectorAll('#severityBtns button');
+  btns.forEach((b,i)=>{
+    b.classList.toggle('sel', last && last.severity===i+1);
+  });
+  label.textContent = last ? `${last.part} → ${last.severity} 分` : '请先选部位';
+}
+
+// severity for symptoms
+document.addEventListener('DOMContentLoaded', ()=>{
+  renderSeverityBtns('severityBtns','severityLabel',(v)=>{
+    const parts = state.record.symptoms;
+    if(parts.length>0) parts[parts.length-1].severity = v;
+  });
+  // appetite
+  renderSeverityBtns('appetiteBtns', null, (v)=>{
+    state.record.diet.appetite = v;
+    document.querySelectorAll('#appetiteBtns button').forEach((b,i)=>b.classList.toggle('sel', i+1===v));
+  });
+  // sleep stars - fix: use ☆/⭐ toggle since emoji color is not controllable via CSS
+  const starsContainer = document.getElementById('sleepStars');
+  starsContainer.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const btn = document.createElement('button');
+    btn.textContent = '☆';
+    btn.style.fontSize = '2rem';
+    btn.style.background = 'none';
+    btn.style.border = 'none';
+    btn.style.cursor = 'pointer';
+    btn.onclick = function(){
+      state.record.sleep.quality = i;
+      document.querySelectorAll('#sleepStars button').forEach((b,j)=>{
+        b.textContent = j+1 <= i ? '⭐' : '☆';
+      });
+    };
+    starsContainer.appendChild(btn);
+  }
+  // mood
+  const moods = [
+    {emoji:'😢', label:'很差',val:1},
+    {emoji:'😟', label:'不好',val:2},
+    {emoji:'😐', label:'一般',val:3},
+    {emoji:'🙂', label:'不错',val:4},
+    {emoji:'😊', label:'很好',val:5}
+  ];
+  const moodRow = document.getElementById('moodRow');
+  moods.forEach(m=>{
+    const btn = document.createElement('button');
+    btn.className = 'mood-btn';
+    btn.innerHTML = m.emoji+'<br><span style="font-size:.7rem;display:block">'+m.label+'</span>';
+    btn.onclick = function(){
+      state.record.mood = m.val;
+      document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+    moodRow.appendChild(btn);
+  });
+});
+
+// ================================================================
+// VOICE INPUT (Web Speech API) — 修复版 v2
+// ================================================================
+// 跟踪当前活动的语音识别会话
+let activeRecognition = null;
+
+function voiceInput(target){
+  const isSecure = !!window.isSecureContext;
+  const hasSpeech = !!((window.SpeechRecognition || window.webkitSpeechRecognition));
+  const hasMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+  let issues = [];
+  if(!hasSpeech) issues.push('浏览器不支持语音识别 API（请用 Chrome 或 Safari）');
+  if(!isSecure) issues.push('当前页面不是 HTTPS 或 localhost，语音被浏览器阻止');
+  if(!hasMic) issues.push('无法访问麦克风（浏览器限制或没有麦克风）');
+  if(issues.length > 0){
+    alert('🎤 语音输入无法使用:\n\n• ' + issues.join('\n• ') + '\n\n✅ 请在 Mac 打开 http://localhost:8080\n   或在 iPhone 打开 https://192.168.0.11:8443');
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btnId = target==='diet'?'dietVoiceBtn':(target==='med'?'medVoiceBtn':'symptomVoiceBtn');
+  const inputId = target==='diet'?'dietText':(target==='med'?'medText':'symptomNote');
+  const btn = document.getElementById(btnId);
+  const input = document.getElementById(inputId);
+  if(!btn || !input) return;
+
+  // === 如果已在录音，点击就停止 ===
+  if(btn.classList.contains('recording')){
+    if(activeRecognition){
+      try{ activeRecognition.stop(); }catch(e){}
+      activeRecognition = null;
+    }
+    resetVoiceBtn(btn);
+    return;
+  }
+
+  // 开始录音
+  btn.textContent = '🔴';
+  btn.style.background = '#D9534F';
+  btn.classList.add('recording');
+
+  const recognition = new SpeechRecognition();
+  activeRecognition = recognition;
+  recognition.lang = 'zh-CN';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+
+  // 记录上一次追加的内容，避免重复
+  let lastTranscript = '';
+
+  recognition.onresult = function(e){
+    // 取最新一条最终结果
+    const lastResult = e.results[e.results.length - 1];
+    if(!lastResult) return;
+
+    const transcript = lastResult[0].transcript;
+
+    // 中间结果：只更新按钮文字，不写入
+    if(!lastResult.isFinal){
+      btn.textContent = '🔊';
+      return;
+    }
+
+    // 最终结果：增量追加
+    // 去掉已经追加过的部分
+    let newText = transcript;
+    if(lastTranscript && transcript.startsWith(lastTranscript)){
+      newText = transcript.slice(lastTranscript.length);
+    }
+    if(!newText) return;
+    lastTranscript = transcript;
+
+    // 写入输入框
+    if(input.value){
+      input.value = input.value + '，' + newText;
+    } else {
+      input.value = newText;
+    }
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+
+    // 同步到 state
+    if(target==='diet'){
+      state.record.diet.text = input.value;
+    } else if(target==='med'){
+      state.record.med.text = input.value;
+    } else if(target==='symptom' && state.record.symptoms.length>0){
+      state.record.symptoms[state.record.symptoms.length-1].note = input.value;
+    }
+  };
+
+  recognition.onerror = function(e){
+    console.warn('SpeechRecognition error:', e.error);
+    if(e.error === 'no-speech') return;
+    activeRecognition = null;
+    let msg = '';
+    switch(e.error){
+      case 'aborted': msg = '录音被中断\n可能是麦克风被其他软件占用'; break;
+      case 'not-allowed': msg = '麦克风权限被拒绝\n请在 系统设置→隐私→麦克风 中允许'; break;
+      case 'audio-capture': msg = '找不到麦克风'; break;
+      case 'network': msg = '语音识别需要网络'; break;
+      default: msg = e.error;
+    }
+    if(msg) alert('🎤 ' + msg);
+    resetVoiceBtn(btn);
+  };
+
+  recognition.onend = function(){
+    if(btn.classList.contains('recording')){
+      try{ recognition.start(); }catch(e){ resetVoiceBtn(btn); }
+    } else {
+      resetVoiceBtn(btn);
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch(e){
+    alert('启动语音识别失败: ' + e.message);
+    resetVoiceBtn(btn);
+  }
+}
+
+function resetVoiceBtn(btn){
+  if(!btn) return;
+  btn.classList.remove('recording');
+  btn.textContent = '🎤';
+  btn.style.background = '#4A90D9';
+}
+
+// ================================================================
+// FOOD / MED QUICK PICKS
+// ================================================================
+function pickFood(btn, item){
+  const items = state.record.diet.items;
+  const idx = items.indexOf(item);
+  if(idx>=0){ items.splice(idx,1); btn.classList.remove('selected'); }
+  else { items.push(item); btn.classList.add('selected'); }
+}
+
+function pickMed(btn, item){
+  const input = document.getElementById('medText');
+  input.value = input.value ? input.value + '，'+item : item;
+  state.record.med.text = input.value;
+  btn.classList.toggle('selected');
+}
+
+// ================================================================
+// ACTIVITY / BOWEL
+// ================================================================
+function pickActivity(btn){
+  document.querySelectorAll('#activityGrid button').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.record.activity = btn.dataset.val;
+}
+
+function pickBowel(btn){
+  document.querySelectorAll('#bowelGrid button').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.record.bowel = btn.dataset.val;
+}
+
+// ================================================================
+// RENDER RECORD (load saved state into UI)
+// ================================================================
+function renderRecord(){
+  const r = state.record;
+  document.getElementById('recordDate').textContent = formatDate(state.currentDate);
+  // symptoms
+  renderBodyMap();
+  document.getElementById('symptomNote').value = r.symptoms.length>0 && r.symptoms[r.symptoms.length-1].note || '';
+  // diet
+  document.getElementById('dietText').value = r.diet.text || '';
+  document.querySelectorAll('.food-pick').forEach(b=>{
+    b.classList.toggle('selected', r.diet.items.includes(b.textContent.trim()));
+  });
+  document.querySelectorAll('#appetiteBtns button').forEach((b,i)=>{
+    b.classList.toggle('sel', i+1===r.diet.appetite);
+  });
+  // sleep
+  document.getElementById('sleepBed').value = r.sleep.bed || '';
+  document.getElementById('sleepWake').value = r.sleep.wake || '';
+  document.querySelectorAll('#sleepStars button').forEach((b,i)=>{
+    b.classList.toggle('active', i+1<=r.sleep.quality);
+  });
+  // med
+  document.getElementById('medText').value = r.med.text || '';
+  // activity
+  document.querySelectorAll('#activityGrid button').forEach(b=>{
+    b.classList.toggle('selected', b.dataset.val===r.activity);
+  });
+  // bowel
+  document.querySelectorAll('#bowelGrid button').forEach(b=>{
+    b.classList.toggle('selected', b.dataset.val===r.bowel);
+  });
+  // mood
+  document.querySelectorAll('.mood-btn').forEach((b,i)=>{
+    b.classList.toggle('selected', i+1===r.mood);
+  });
+  // sync note textarea
+  document.getElementById('symptomNote').oninput = function(){
+    if(state.record.symptoms.length>0)
+      state.record.symptoms[state.record.symptoms.length-1].note = this.value;
+  };
+}
+
+// ================================================================
+// HOME PAGE
+// ================================================================
+function updateHome(){
+  const today = todayStr();
+  document.getElementById('homeDate').textContent = formatDate(today);
+  const saved = localStorage.getItem('healthtrack_'+today);
+  const card = document.getElementById('homeStatus');
+  if(saved){
+    const data = JSON.parse(saved);
+    const symptomCount = (data.symptoms||[]).length;
+    const parts = data.symptoms.map(s=>s.part+(s.severity?'('+s.severity+'分)':'')).join('、');
+    card.querySelector('.big').textContent = '✅';
+    card.querySelector('.status').textContent = '今天已记录';
+    card.querySelector('.action-btn').textContent = '✏️ 修改今天的记录';
+    document.getElementById('homeSummary').innerHTML = `
+      ${symptomCount>0?'🩹 '+parts+'<br>':''}
+      ${data.diet.items.length>0?'🍽️ '+data.diet.items.join('、')+'<br>':''}
+      ${data.sleep.quality>0?'😴 睡眠'+data.sleep.quality+'星<br>':''}
+      ${data.mood>0?'😊 心情'+data.mood+'星':'还没记完'}
+    `;
+  } else {
+    card.querySelector('.big').textContent = '📝';
+    card.querySelector('.status').textContent = '今天还没有记录';
+    card.querySelector('.action-btn').textContent = '✏️ 开始记录今天';
+    document.getElementById('homeSummary').innerHTML = '';
+  }
+}
+
+// ================================================================
+// REPORT
+// ================================================================
+function setReportRange(days){
+  state.reportDays = days;
+  document.getElementById('reportContent').innerHTML = '';
+  document.querySelectorAll('[id^=rng]').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('rng'+days).classList.add('sel');
+  renderReport();
+}
+
+function renderReport(){
+  const container = document.getElementById('reportContent');
+  const days = state.reportDays;
+  const today = new Date();
+  const records = [];
+
+  for(let i=0;i<days;i++){
+    const d = new Date(today);
+    d.setDate(d.getDate()-i);
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const data = getRecord(ds);
+    if(data) records.push({ date: ds, data });
+  }
+
+  if(records.length===0){
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:#999">最近'+days+'天内没有记录<br>先记录几天再来看报告吧 😊</div>';
+    return;
+  }
+
+  let html = '<div class="report-section" style="margin-bottom:8px;background:#fff;padding:16px;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)">';
+  html += '<h3>📋 健康报告 — 最近'+days+'天（共'+records.length+'天有记录）</h3>';
+  html += '<p style="font-size:.85rem;color:#888;margin-top:4px">生成时间：'+new Date().toLocaleString('zh-CN')+'</p>';
+  html += '</div>';
+
+  html += '<div class="report-section"><h3>📊 概要</h3>';
+  // Summary stats
+  let totalSymptoms = 0;
+  let avgSeverity = 0;
+  let sevCount = 0;
+  let avgSleep = 0;
+  let sleepCount = 0;
+  records.forEach(r=>{
+    if(r.data.symptoms){
+      r.data.symptoms.forEach(s=>{
+        totalSymptoms++;
+        if(s.severity>0){ avgSeverity += s.severity; sevCount++; }
+      });
+    }
+    if(r.data.sleep && r.data.sleep.quality>0){ avgSleep += r.data.sleep.quality; sleepCount++; }
+  });
+  // group symptoms by body part
+  const partMap = {};
+  records.forEach(r=>{
+    if(r.data.symptoms) r.data.symptoms.forEach(s=>{
+      if(!partMap[s.part]) partMap[s.part] = [];
+      partMap[s.part].push({date: r.date, severity: s.severity, note: s.note});
+    });
+  });
+
+  html += '<div style="font-size:.95rem;line-height:1.7">';
+  html += '🩹 症状发生 <strong>'+totalSymptoms+'</strong> 次';
+  if(sevCount>0) html += '，平均严重度 <strong>'+(avgSeverity/sevCount).toFixed(1)+'/10分</strong>';
+  html += '<br>';
+  if(sleepCount>0) html += '😴 平均睡眠质量 <strong>'+(avgSleep/sleepCount).toFixed(1)+'/5星</strong><br>';
+  html += '</div>';
+
+  // Body part summary
+  html += '<div style="margin-top:12px"><strong style="font-size:.9rem">🩹 各部位症状频率</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+  for(const [part, hits] of Object.entries(partMap)){
+    const avgS = hits.filter(h=>h.severity>0).reduce((a,h)=>a+h.severity,0) / Math.max(1, hits.filter(h=>h.severity>0).length);
+    html += `<span style="background:rgba(232,116,74,.12);padding:4px 12px;border-radius:12px;font-size:.85rem">${part} (${hits.length}次, 平均${avgS.toFixed(1)}分)</span>`;
+  }
+  html += '</div></div></div>';
+
+  // Day by day detail
+  html += '<div class="report-section"><h3>📅 逐日详情</h3>';
+  records.forEach(r=>{
+    const d = r.data;
+    html += '<div class="report-day">';
+    html += '<div class="date">📆 '+formatDate(r.date)+'</div>';
+    if(d.symptoms && d.symptoms.length>0){
+      d.symptoms.forEach(s=>{
+        html += '<div class="detail"><span>🩹</span> '+s.part+' 不适，严重程度 <strong>'+s.severity+'/10</strong>';
+        if(s.note) html += ' — "'+s.note+'"';
+        html += '</div>';
+      });
+    }
+    if(d.diet && (d.diet.items.length>0 || d.diet.text)){
+      const items = d.diet.items.length>0 ? d.diet.items.join('、') : '';
+      html += '<div class="detail"><span>🍽️</span> 饮食：'+(items||'')+(d.diet.text?' ('+d.diet.text+')':'');
+      if(d.diet.appetite>0) html += ' | 胃口：'+d.diet.appetite+'/10';
+      html += '</div>';
+    }
+    if(d.sleep && (d.sleep.bed || d.sleep.quality>0)){
+      html += '<div class="detail"><span>😴</span> 睡眠：'+(d.sleep.bed?'上床 '+d.sleep.bed:'')+(d.sleep.wake?' → 起床 '+d.sleep.wake:'')+(d.sleep.quality>0?' | 质量 '+d.sleep.quality+'/5星':'')+'</div>';
+    }
+    if(d.med && d.med.text){
+      html += '<div class="detail"><span>💊</span> 药物：'+d.med.text+'</div>';
+    }
+    if(d.activity){
+      html += '<div class="detail"><span>🚶</span> 活动量：'+d.activity+'</div>';
+    }
+    if(d.bowel){
+      html += '<div class="detail"><span>🚽</span> 排便：'+d.bowel+'</div>';
+    }
+    if(d.mood>0){
+      const moodLabels = ['','很差','不好','一般','不错','很好'];
+      html += '<div class="detail"><span>😊</span> 心情：'+moodLabels[d.mood]+' ('+d.mood+'/5)</div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+
+  container.innerHTML = html;
+}
+
+// ================================================================
+// COPY REPORT
+// ================================================================
+function copyReport(){
+  const days = state.reportDays;
+  const today = new Date();
+  const records = [];
+  for(let i=0;i<days;i++){
+    const d = new Date(today);
+    d.setDate(d.getDate()-i);
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const data = getRecord(ds);
+    if(data) records.push({ date: ds, data });
+  }
+
+  if(records.length===0){
+    alert('最近'+days+'天内没有记录，无法生成报告。');
+    return;
+  }
+
+  let text = '【健康小记 · 医生报告】\n';
+  text += '报告范围：最近 '+days+' 天（'+records.length+' 天有记录）\n';
+  text += '生成时间：'+new Date().toLocaleString('zh-CN')+'\n';
+  text += '='.repeat(30)+'\n\n';
+
+  records.forEach(r=>{
+    const d = r.data;
+    text += '📅 '+formatDate(r.date)+'\n';
+    if(d.symptoms && d.symptoms.length>0){
+      d.symptoms.forEach(s=>{
+        text += '  🩹 '+s.part+' 不适，程度 '+s.severity+'/10';
+        if(s.note) text += '（"'+s.note+'"）';
+        text += '\n';
+      });
+    }
+    if(d.diet && (d.diet.items.length>0 || d.diet.text)){
+      const items = d.diet.items.length>0 ? d.diet.items.join('、') : '';
+      text += '  🍽️ 饮食：'+(items||'')+(d.diet.text?' ('+d.diet.text+')':'')+(d.diet.appetite>0?' 胃口：'+d.diet.appetite+'/10':'')+'\n';
+    }
+    if(d.sleep && (d.sleep.bed || d.sleep.quality>0)){
+      text += '  😴 睡眠：'+(d.sleep.bed?'上床 '+d.sleep.bed:'')+(d.sleep.wake?' → 起床 '+d.sleep.wake:'')+(d.sleep.quality>0?' 质量 '+d.sleep.quality+'/5星':'')+'\n';
+    }
+    if(d.med && d.med.text) text += '  💊 药物：'+d.med.text+'\n';
+    if(d.activity) text += '  🚶 活动：'+d.activity+'\n';
+    if(d.bowel) text += '  🚽 排便：'+d.bowel+'\n';
+    if(d.mood>0) text += '  😊 心情：'+['','很差','不好','一般','不错','很好'][d.mood]+'\n';
+    text += '\n';
+  });
+
+  text += '='.repeat(30)+'\n';
+  text += '由「健康小记」生成 — 供医生参考，不构成医疗建议\n';
+
+  // Use Clipboard API
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('✅ 报告已复制到剪贴板！\n可以直接粘贴发给医生或放入病历。');
+    }).catch(()=>{
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); alert('✅ 报告已复制！'); }
+  catch(e){ alert('复制失败，请手动复制。'); }
+  document.body.removeChild(ta);
+}
+
+// ================================================================
+// HISTORY
+// ================================================================
+function renderHistory(){
+  const container = document.getElementById('historyList');
+  const keys = Object.keys(localStorage).filter(k=>k.startsWith('healthtrack_')).sort().reverse();
+  if(keys.length===0){
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:#999">还没有记录<br>点击「记录」开始吧 😊</div>';
+    return;
+  }
+  container.innerHTML = keys.map(k=>{
+    const date = k.replace('healthtrack_','');
+    const data = JSON.parse(localStorage.getItem(k));
+    const symptomText = data.symptoms && data.symptoms.length>0 ? data.symptoms.map(s=>s.part+(s.severity?' ('+s.severity+'分)':'')).join('、') : '';
+    return `<div class="history-item" onclick="loadDay('${date}');switchTab('record')">
+      <div>
+        <div class="h-date">${formatDate(date)}</div>
+        <div class="h-preview">${symptomText || '暂无症状记录'}</div>
+      </div>
+      <span class="h-badge">${(data.symptoms||[]).length}项</span>
+    </div>`;
+  }).join('');
+}
+
+// ================================================================
+// INIT
+// ================================================================
+document.addEventListener('DOMContentLoaded', ()=>{
+  loadDay(todayStr());
+  renderHistory();
+  updateHome();
+  renderReport();
+});
+</script>
+</body>
+</html>
